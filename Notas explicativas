@@ -1,0 +1,33 @@
+# Notas Explicativas
+
+## Como o programa funciona
+
+O programa lê o `input.csv`, consulta a API do IBGE para buscar os dados oficiais
+de cada município e gera um `resultado.csv` com as informações enriquecidas.
+No final, calcula as estatísticas e envia para a API de correção.
+
+
+
+## Decisões tomadas
+
+**Uma única chamada à API do IBGE**
+Busquei todos os ~5.570 municípios de uma vez e guardei em memória, em vez de
+fazer uma chamada por município. Isso é mais rápido e evita sobrecarregar a API.
+
+**Normalização dos nomes**
+Antes de comparar qualquer nome, removo os acentos e converto tudo para minúsculo.
+Assim `"São Paulo"` e `"sao paulo"` são tratados como a mesma coisa.
+
+**Fuzzy match por bigramas**
+Para corrigir erros de digitação como `"Curitba"` e `"Belo Horzionte"`, usei um
+algoritmo de similaridade por bigramas — que divide os nomes em pares de letras
+e compara quantos pares têm em comum. Se a similaridade for 50% ou mais, aceita
+como match.
+
+**Municípios duplicados**
+`"Santo Andre"` e `"Santoo Andre"` apontam para o mesmo município no IBGE.
+Marquei a segunda ocorrência como `NAO_ENCONTRADO` para não contar duas vezes
+nas estatísticas.
+
+**Token via variável de ambiente**
+O `ACCESS_TOKEN` é passado pela linha de comando e não fica exposto no código.
